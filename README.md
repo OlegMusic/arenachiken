@@ -26,7 +26,7 @@
 ### 2. Apple (developer.apple.com, когда аккаунт активен)
 1. **Certificates, IDs & Profiles → Identifiers → +** → App IDs → App. Bundle ID: `de.prulog.pixelchicken`. Можно выбрать другой, но тогда в GitHub нужно добавить переменную `BUNDLE_ID` (Settings → Secrets and variables → Actions → Variables).
 2. **App Store Connect → Приложения → +**, новое приложение iOS. Название: «Пиксельные битвы курицы», язык: русский, Bundle ID из пункта 1, SKU: `pixelchicken`.
-3. **App Store Connect → Пользователи и доступ → Интеграции → App Store Connect API → +** создай ключ с ролью **App Manager**. Скачай файл `AuthKey_XXXX.p8` (его дают скачать только один раз). Запиши **Key ID** и **Issuer ID**.
+3. **App Store Connect → Пользователи и доступ → Интеграции → App Store Connect API → +** создай ключ с ролью **Admin**. Роль нужна, чтобы сборка сама получила сертификат для App Store: так называемая облачная подпись, без iPhone и Mac. Скачай файл `AuthKey_XXXX.p8` (его дают скачать только один раз). Запиши **Key ID** и **Issuer ID**.
 4. **Team ID** найдёшь на developer.apple.com → Membership details.
 
 ### 3. Секреты в GitHub
