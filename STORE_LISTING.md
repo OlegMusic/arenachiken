@@ -20,8 +20,8 @@
 **Категория:** Игры → Аркады (вторая: Экшен)
 **Возраст:** анкета Apple: «мультяшное/фэнтезийное насилие — редко/умеренно», крови нет → обычно 9+
 
-**URL поддержки:** https://<логин>.github.io/pixel-chicken-battles/
-**URL политики конфиденциальности:** https://<логин>.github.io/pixel-chicken-battles/privacy.html
+**URL поддержки:** https://olegmusic.github.io/arenachiken/
+**URL политики конфиденциальности:** https://olegmusic.github.io/arenachiken/privacy.html
 
 **Конфиденциальность в App Store Connect:** «Данные не собираются» (Data Not Collected).
 
@@ -41,3 +41,24 @@ Pixel Chicken Battles is a bright 8-bit retro arcade with 3D graphics, lighting 
 • No ads
 
 **Keywords:** arcade,pixel,retro,8bit,battle,chicken,sword,battle royale,duel,2 player,offline
+
+## Deutsch
+**Name (bis 30 Zeichen):** Pixel Chicken Battles
+**Untertitel (bis 30):** Retro-Arcade mit 50+ Modi
+
+**Beschreibung:**
+Pixel Chicken Battles ist ein buntes 8-Bit-Retro-Arcade-Spiel mit 3D-Grafik, Licht und Wetter.
+
+• Über 50 Modi: Duelle, Teamkämpfe, Battle Royale mit 100 Kämpfern, Waffenrennen, König des Hügels, Klingenmeister, Scharfschützen-Duell, Explosionsparty, Dämonenjäger und vieles mehr
+• Über 130 Waffen: Schwerter, Bögen, Blaster, Zauberstäbe, Bazookas und lustige Meme-Waffen — Hausschuhe, Baguettes, Gummihühner
+• Einzigartige Fähigkeiten, Truhen mit seltenen Waffen, ein legendäres Schwert auf dem Altar
+• Helden-Editor: Frisuren, Hüte, Skins
+• Zu zweit auf einem Handy
+• Spielt offline; neue Modi und Waffen kommen automatisch mit Updates
+• Komplett auf Deutsch, Englisch und Russisch
+• Keine Werbung
+
+**Schlüsselwörter (bis 100 Zeichen):** arcade,pixel,retro,8bit,kampf,huhn,schwert,battle royale,duell,2 spieler,offline
+
+**Datenschutz-URL:** https://olegmusic.github.io/arenachiken/privacy.html
+**Support-URL:** https://olegmusic.github.io/arenachiken/
