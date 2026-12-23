@@ -1,0 +1,35 @@
+name: Автообновление игры (GitHub Pages)
+
+# Запускается, когда меняется game/index.html. Все установленные приложения
+# скачают новую версию игры при следующем запуске — без проверки Apple.
+on:
+  push:
+    branches: [main]
+    paths: ['game/index.html', 'tools/**', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Собрать игру для приложения
+        run: python3 tools/make_app_game.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

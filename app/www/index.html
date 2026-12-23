@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Пиксельные битвы курицы</title>
+<style>
+html,body{margin:0;height:100%;background:#17112b;color:#ffd23f;font:14px monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#ic{width:96px;height:96px;image-rendering:pixelated}
+#bar{width:60%;max-width:320px;height:12px;border:3px solid #000;background:#241a44;box-shadow:3px 3px 0 #000}
+#bi{display:block;height:100%;width:8%;background:#ffd23f;transition:width .3s}
+#t{text-shadow:2px 2px 0 #000}
+</style>
+<script src="update-config.js"></script>
+</head>
+<body>
+<div id="ld"><img id="ic" src="icon.png" alt=""><div id="t">Загрузка…</div><div id="bar"><i id="bi"></i></div></div>
+<script>
+/* Загрузчик с автообновлением.
+   1) Внутри приложения лежит копия игры (game.html) — игра работает без интернета.
+   2) При запуске загрузчик за 2.5 секунды проверяет сервер обновлений (version.json).
+      Если там игра новее — скачивает game.html, сверяет SHA-256 и сохраняет в памяти телефона.
+   3) Если новая версия дважды не смогла запуститься — загрузчик сам вернётся к прошлой рабочей. */
+(function(){
+  var CFG = window.UPDATE_CFG || {};
+  var APP_VERSION = CFG.appVersion || 1;
+  function bar(p, t){ try{ document.getElementById('bi').style.width = p + '%'; if(t) document.getElementById('t').textContent = t; }catch(e){} }
+  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); }catch(e){ return null; } }
+  function db(){ return new Promise(function(res, rej){ var r = indexedDB.open('pixel-updates', 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore('g'); };
+    r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
+  function get(k){ return db().then(function(d){ return new Promise(function(res){ var q = d.transaction('g').objectStore('g').get(k);
+    q.onsuccess = function(){ res(q.result || null); }; q.onerror = function(){ res(null); }; }); }).catch(function(){ return null; }); }
+  function put(k, v){ return db().then(function(d){ return new Promise(function(res){ var t = d.transaction('g', 'readwrite'); t.objectStore('g').put(v, k);
+    t.oncomplete = function(){ res(true); }; t.onerror = function(){ res(false); }; }); }).catch(function(){ return false; }); }
+  function sha(txt){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function(b){
+    return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function tmo(p, ms){ return Promise.race([p, new Promise(function(_, r){ setTimeout(function(){ r('timeout'); }, ms); })]); }
+  function render(html, v){ ls('app_boot_v', v); ls('app_boot_n_' + v, (+(ls('app_boot_n_' + v) || 0)) + 1);
+    document.open(); document.write(html); document.close(); }
+
+  async function main(){
+    bar(15);
+    var bm = await fetch('version.json').then(function(r){ return r.json(); }).catch(function(){ return { v: 0 }; });
+    var cached = await get('game');
+    var okV = +(ls('app_game_ok') || 0);
+    // сломанное обновление: два запуска без отметки «игра работает» — выбрасываем
+    if(cached && cached.v > bm.v && (+(ls('app_boot_n_' + cached.v) || 0)) >= 2 && okV !== cached.v){
+      ls('app_bad_v', cached.v); await put('game', null); cached = null;
+    }
+    var best = (cached && cached.v > bm.v) ? cached : null;
+    if(CFG.url && navigator.onLine !== false){
+      try{
+        bar(35, 'Проверяю обновления…');
+        var m = await tmo(fetch(CFG.url + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }), 2500);
+        var have = best ? best.v : bm.v;
+        if(m && m.v > have && (m.min_app || 1) <= APP_VERSION && String(m.v) !== ls('app_bad_v')){
+          bar(55, 'Скачиваю обновление…');
+          var html = await tmo(fetch(CFG.url + 'game.html?v=' + m.v, { cache: 'no-store' }).then(function(r){ if(!r.ok) throw 0; return r.text(); }), 20000);
+          if(await sha(html) === m.sha256){ await put('game', { v: m.v, html: html }); best = { v: m.v, html: html }; }
+        }
+      }catch(e){}
+    }
+    bar(90, 'Запускаю…');
+    if(best) return render(best.html, best.v);
+    var b = await fetch('game.html').then(function(r){ return r.text(); });
+    render(b, bm.v);
+  }
+  main().catch(function(){ fetch('game.html').then(function(r){ return r.text(); }).then(function(h){ render(h, 0); }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+app/ios/
+app/node_modules/
+*.p8
+.DS_Store

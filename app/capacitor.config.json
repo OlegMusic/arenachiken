@@ -1,0 +1,13 @@
+{
+  "appId": "de.prulog.pixelchicken",
+  "appName": "Пиксельные битвы курицы",
+  "webDir": "www",
+  "backgroundColor": "#17112b",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#17112b",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
