@@ -15,6 +15,7 @@ import base64, hashlib, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "game", "index.html")
+SITE_URL = "https://olegmusic.github.io/arenachiken/"
 MIN_APP = 1  # минимальная версия приложения, которой подходит эта сборка игры
 
 
@@ -45,7 +46,7 @@ def build(version):
     # 2. метка сборки для приложения + CSS, который прячет функции Claude и доната
     app_css = (
         "<style id='app-build'>"
-        "#openO,.onlink,#glink,#lcopy,#lshare{display:none!important}"            # онлайн, друзья, ссылка
+        "#openO,#phOn,#frreq,.onlink,#glink,#lcopy,#lshare{display:none!important}"  # онлайн, друзья, ссылка
         "#wcats button[data-c=prem],.wt.prem,.kh,.si.prem{display:none!important}"  # Куры
         "html,body{overscroll-behavior:none}"
         "</style>"
@@ -58,6 +59,23 @@ def build(version):
     # 3. счётчик Кур в меню не показываем
     s = s.replace("'  🐔 '+(st.kury|0)", "(window.APP_BUILD?'':'  🐔 '+(st.kury|0))")
 
+    # 3а. онлайн в приложении не работает: убираем его из справки (на всех языках) и адрес claude.ai
+    s, k = re.subn(r"\s*<li>Онлайн: создай игру[^<]*</li>", "", s)
+    if k != 1:
+        print("! не нашёл пункт справки про онлайн", file=sys.stderr)
+    for old, new in (
+        (" В онлайне — до 32 на 32.", ""),
+        (" Online — up to 32 vs 32.", ""),
+        (" Online — bis 32 gegen 32.", ""),
+        ("Есть вариант вдвоём и онлайн.", "Есть вариант вдвоём."),
+        ("Also for two players and online.", "Also for two players."),
+        ("Auch für zwei Spieler und online.", "Auch für zwei Spieler."),
+    ):
+        if old not in s:
+            print(f"! не нашёл фразу: {old!r}", file=sys.stderr)
+        s = s.replace(old, new)
+    s = re.sub(r"https://claude\.ai/artifact/[A-Za-z0-9]+", SITE_URL, s)
+
     # 4. отметка «игра запустилась» — для защиты от сломанного обновления
     marker = "try{localStorage.setItem('app_game_ok',String(window.APP_BUILD))}catch(e){}"
     i = s.rfind("</script>")
@@ -65,8 +83,8 @@ def build(version):
         sys.exit("! не нашёл </script>")
     s = s[:i] + "\nsetTimeout(function(){" + marker + "},4000);\n" + s[i:]
 
-    if "claude.ai/artifact" in s.replace("display:none", ""):
-        pass  # ссылка на артефакт осталась в разметке, но спрятана CSS выше
+    if "claude.ai/artifact" in s:
+        sys.exit("! в сборке осталась ссылка на claude.ai")
     return s, n0
 
 
