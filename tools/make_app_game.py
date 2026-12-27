@@ -48,7 +48,6 @@ def build(version):
         "<style id='app-build'>"
         "#openO,#phOn,#frreq,.onlink,#glink,#lcopy,#lshare{display:none!important}"  # онлайн, друзья, ссылка
         "#wcats button[data-c=prem],.wt.prem,.kh,.si.prem{display:none!important}"  # Куры
-        "#openTr{display:none!important}"  # трейлер: видеофайлов в приложении нет
         "html,body{overscroll-behavior:none}"
         "</style>"
     )
@@ -76,6 +75,24 @@ def build(version):
             print(f"! не нашёл фразу: {old!r}", file=sys.stderr)
         s = s.replace(old, new)
     s = re.sub(r"https://claude\.ai/artifact/[A-Za-z0-9]+", SITE_URL, s)
+
+    # 3б. трейлер на языке игры (ru/en/de) с сервера обновлений; без интернета — понятное сообщение
+    old = "v.src=LNG=='en'?'trailer_en.mp4':'trailer_ru.mp4';"
+    new = (
+        "let m=$('trMsg');if(!m){m=document.createElement('div');m.id='trMsg';m.style.cssText='font-size:11px;text-align:center';v.after(m)}"
+        "m.textContent='';v.style.display='';"
+        "v.onerror=()=>{v.style.display='none';m.textContent=LDE?'Für den Trailer wird Internet benötigt.':LNG=='en'?'The trailer needs an internet connection.':'Для трейлера нужен интернет.'};"
+        f"v.src='{SITE_URL}trailer_'+(LDE?'de':LNG)+'.mp4';"
+    )
+    if old not in s:
+        sys.exit("! не нашёл кнопку трейлера")
+    s = s.replace(old, new)
+
+    # 3в. название способности вверху экрана: сначала перевод, потом обрезка (иначе остаётся по-русски)
+    old = "g.fillText(r.n.slice(0,10),x+1,y+5)"
+    if old not in s:
+        print("! не нашёл название способности в бою", file=sys.stderr)
+    s = s.replace(old, "g.fillText(tr(r.n).slice(0,10),x+1,y+5)")
 
     # 4. отметка «игра запустилась» — для защиты от сломанного обновления
     marker = "try{localStorage.setItem('app_game_ok',String(window.APP_BUILD))}catch(e){}"

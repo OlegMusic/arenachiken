@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 button:focus-visible,input:focus-visible,.scr button:focus{outline:4px solid var(--gold)!important;outline-offset:2px;z-index:5}
 body.dev-pc #pad .hint,body.dev-pad #pad{opacity:.25}
 </style>
-<style id='app-build'>#openO,#phOn,#frreq,.onlink,#glink,#lcopy,#lshare{display:none!important}#wcats button[data-c=prem],.wt.prem,.kh,.si.prem{display:none!important}#openTr{display:none!important}html,body{overscroll-behavior:none}</style><script>window.APP_BUILD=202612271535;</script></head>
+<style id='app-build'>#openO,#phOn,#frreq,.onlink,#glink,#lcopy,#lshare{display:none!important}#wcats button[data-c=prem],.wt.prem,.kh,.si.prem{display:none!important}html,body{overscroll-behavior:none}</style><script>window.APP_BUILD=202612271601;</script></head>
 <body>
 
 <style>
@@ -1384,7 +1384,7 @@ function buildSet(){const B=$('setBody');B.innerHTML='';const sec=(h,items)=>{co
  sec('ИГРА',[['Тряска экрана: '+(st.noShake?'выкл':'вкл'),!st.noShake,()=>{st.noShake=st.noShake?0:1}],['Цифры урона: '+(st.noDmgN?'выкл':'вкл'),!st.noDmgN,()=>{st.noDmgN=st.noDmgN?0:1}],['Вибрация: '+(st.vib?'вкл':'выкл'),!!st.vib,()=>{st.vib=st.vib?0:1;if(st.vib&&navigator.vibrate)navigator.vibrate(40)}]]);
  trNode(B)}
 $('openSet').onclick=()=>{buildSet();show('setS')};$('closeSet').onclick=()=>{menuRefresh();show('menu')};
-$('openTr').onclick=()=>{const v=$('trV');v.src=LNG=='en'?'trailer_en.mp4':'trailer_ru.mp4';$('trOv').classList.remove('hide');try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}};
+$('openTr').onclick=()=>{const v=$('trV');let m=$('trMsg');if(!m){m=document.createElement('div');m.id='trMsg';m.style.cssText='font-size:11px;text-align:center';v.after(m)}m.textContent='';v.style.display='';v.onerror=()=>{v.style.display='none';m.textContent=LDE?'Für den Trailer wird Internet benötigt.':LNG=='en'?'The trailer needs an internet connection.':'Для трейлера нужен интернет.'};v.src='https://olegmusic.github.io/arenachiken/trailer_'+(LDE?'de':LNG)+'.mp4';$('trOv').classList.remove('hide');try{v.currentTime=0;v.play().catch(()=>{})}catch(e){}};
 $('trClose').onclick=()=>{const v=$('trV');try{v.pause()}catch(e){}$('trOv').classList.add('hide')};
 $('openA').onclick=()=>{buildAvatar();show('avatar')};$('closeA').onclick=()=>{menuRefresh();show('menu')};
 $('openS').onclick=()=>{buildShop();show('shopS')};$('closeS').onclick=()=>{menuRefresh();show('menu')};
@@ -2680,7 +2680,7 @@ let DPS=[],dpsV=0;function drawObjHud(){if(CP){const bw=80,x=W/2-bw-4,y=HU.lengt
 function drawCDs(){if(st.ab==1)return;HU.forEach(f=>{if(!f.inv)return;const two=HU.length>1,mm=big&&!GH,w=two?78:96,x=two?(f.pn==1?W/2-w-50:W/2+50):(mm?W/2-31-w:W/2-w/2);let y=two&&mm?54:4;const rows=[];const A=f.inv[f.eq];
   if(A)rows.push({n:abName(A),c:RAR[A.r||0].c,k:f.acd>0?f.acd/CD:0,t:f.acd>0?Math.ceil(f.acd/60)+' с':'ГОТОВО'});
   if(has2(f))rows.push({n:'Стойка',c:'#ffffff',k:f.deflect>0?f.deflect/600:f.acd2>0?f.acd2/1200:0,t:f.deflect>0?'АКТИВНА '+Math.ceil(f.deflect/60):f.acd2>0?Math.ceil(f.acd2/60)+' с':'ГОТОВО',on:f.deflect>0});
-  rows.forEach(r=>{g.fillStyle='rgba(10,6,24,.72)';g.fillRect(x-1,y-1,w+2,13);g.font='5px "Press Start 2P"';g.textAlign='left';g.fillStyle=r.c;g.fillText(r.n.slice(0,10),x+1,y+5);
+  rows.forEach(r=>{g.fillStyle='rgba(10,6,24,.72)';g.fillRect(x-1,y-1,w+2,13);g.font='5px "Press Start 2P"';g.textAlign='left';g.fillStyle=r.c;g.fillText(tr(r.n).slice(0,10),x+1,y+5);
    g.textAlign='right';g.fillStyle=r.k>0&&!r.on?'#ffb0a0':'#6bff8a';g.fillText(r.t,x+w-1,y+5);R('#000',x,y+8,w,3);R(r.on?'#ffd23f':r.k>0?'#7f6bff':'#6bff8a',x,y+8,Math.ceil(w*(r.on?r.k:(r.k>0?1-r.k:1))),3);y+=14})})}
 const DK=document.createElement('canvas');DK.width=W;DK.height=H;const dq=DK.getContext('2d');
 function scrPos(f,h){if(st.ver!='old'&&st.gfx==1&&R3.ok&&R3.cam){const[x,y]=proj(f.x,h||10,f.y);return[x,y]}return[f.x-camX,f.y-camY-(h?h*.9:7)]}
