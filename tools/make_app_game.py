@@ -48,6 +48,7 @@ def build(version):
         "<style id='app-build'>"
         "#openO,#phOn,#frreq,.onlink,#glink,#lcopy,#lshare{display:none!important}"  # онлайн, друзья, ссылка
         "#wcats button[data-c=prem],.wt.prem,.kh,.si.prem{display:none!important}"  # Куры
+        "#openTr{display:none!important}"  # трейлер: видеофайлов в приложении нет
         "html,body{overscroll-behavior:none}"
         "</style>"
     )
